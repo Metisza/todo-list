@@ -1,5 +1,7 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, use, useState } from "react";
 import styles from "./styles.module.scss";
+import { useEffect } from "react";
+
 
 interface Task {
     title: string;
@@ -20,10 +22,24 @@ export const Tasks: React.FC = () => {
             return;
         }
 
-        setTasks([...tasks, { id: new Date().getTime(), title: taskTitle, done: false },]);
+        const newTasks =[
+            ...tasks, { id: new Date().getTime(), title: taskTitle, done: false },
+        ]
+
+        setTasks(newTasks);
+
+        localStorage.setItem('tasks', JSON.stringify(newTasks));
 
         setTaskTitle("");
     }
+
+    useEffect(() => {
+        const tasksOnLocalStorage = localStorage.getItem('tasks');
+
+        if (tasksOnLocalStorage){
+            setTasks(JSON.parse(tasksOnLocalStorage));
+        }
+    },[]);
 
     return (
         <section className={styles.container}>
