@@ -1,18 +1,10 @@
-import { FormEvent, use, useState } from "react";
+import { FormEvent, useContext, useState } from "react";
 import styles from "./styles.module.scss";
-import { useEffect } from "react";
-
-
-interface Task {
-    title: string;
-    done: boolean;
-    id: number;
-}
+import { TasksContext } from "../../context/TasksContext";
 
 export const Tasks: React.FC = () => {
     const [taskTitle, setTaskTitle] = useState("");
-    const [tasks, setTasks] = useState([] as Task[]);
-
+    const { tasks, setTasks,handleToggleTaskStatus } = useContext(TasksContext);
 
     function handleSubmitAddTask(event: FormEvent) {
         event.preventDefault();
@@ -22,9 +14,9 @@ export const Tasks: React.FC = () => {
             return;
         }
 
-        const newTasks =[
+        const newTasks = [
             ...tasks, { id: new Date().getTime(), title: taskTitle, done: false },
-        ]
+        ];
 
         setTasks(newTasks);
 
@@ -33,13 +25,11 @@ export const Tasks: React.FC = () => {
         setTaskTitle("");
     }
 
-    useEffect(() => {
-        const tasksOnLocalStorage = localStorage.getItem('tasks');
-
-        if (tasksOnLocalStorage){
-            setTasks(JSON.parse(tasksOnLocalStorage));
-        }
-    },[]);
+    function handleRemoveTask(taskId: number) {
+        const newTasks = tasks.filter(task => task.id !== taskId);
+        setTasks(newTasks);
+        localStorage.setItem('tasks', JSON.stringify(newTasks));
+    }
 
     return (
         <section className={styles.container}>
@@ -55,12 +45,14 @@ export const Tasks: React.FC = () => {
                 {tasks.map(task => {
                     return (
                         <li key={task.id}>
-                            <input type="checkbox" id={`task-${task.id}`}/>
-                            <label htmlFor={`task-${task.id}`}>{task.title}</label>
+                            <input type="checkbox" id={`task-${task.id}`} onChange={() => handleToggleTaskStatus(task.id)} />
+                            <label className={task.done ? styles.done : ""} htmlFor={`task-${task.id}`}>{task.title}</label>
+
+                            <button onClick={()=>handleRemoveTask(task.id)}>Remove</button>
                         </li>
-                    )
+                    );
                 })}
-        </ul>
+            </ul>
         </section >
     );
 };

@@ -1,14 +1,15 @@
 import React from 'react';
-import {Header} from "./components/Header/Header";
-import {Tasks} from "./components/Tasks/Tasks";
+import { Header } from "./components/Header/Header";
+import { Tasks } from "./components/Tasks/Tasks";
 import "./styles/global.css";
+import { TasksProvider } from "./context/TasksContext";
 
 function App() {
   return (
-    <>
-    <Header/>
-    <Tasks/>
-    </>
+      <TasksProvider>
+        <Header />
+        <Tasks />
+      </TasksProvider>
   );
 }
 
